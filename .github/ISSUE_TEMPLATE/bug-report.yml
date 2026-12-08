@@ -1,0 +1,25 @@
+name: Report a bug
+description: Reproduce a calculation, decoding or interface issue.
+title: "[Bug] "
+body:
+  - type: input
+    id: surface
+    attributes:
+      label: Entry point and version
+      description: Browser and OS, or Node and adleak version. For MCP include the client.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and fictional input
+      description: Include the command or clicks and the smallest synthetic CSV that reproduces it. Omit live export data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual and expected result
+      description: Include your hand calculation or expected identifier if relevant.
+    validations:
+      required: true

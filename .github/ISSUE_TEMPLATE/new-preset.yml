@@ -1,0 +1,26 @@
+name: Request a CSV preset
+description: Map a platform export using a small fictional example.
+title: "[Preset] "
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform, report type and locale
+      placeholder: Google Ads, daily campaign export, en-US
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Header and two fictional rows
+      description: Invent all values. Remove account, customer and order details.
+      render: csv
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: How should the audit interpret this export?
+      description: Specify date format, currency, purchase event and revenue attribution, or identifier columns and expected collisions. Include the file encoding if known.
+    validations:
+      required: true

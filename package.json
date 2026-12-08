@@ -1,0 +1,21 @@
+{
+  "name": "adleak",
+  "version": "0.1.0",
+  "description": "Local CSV audits for wasted ad spend and damaged commerce identifiers.",
+  "license": "MIT",
+  "author": "Yoojoon Jung (vanosddfdf)",
+  "repository": { "type": "git", "url": "https://github.com/vanosddfdf/adleak.git" },
+  "homepage": "https://vanosddfdf.github.io/adleak/",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "types": "./types/index.d.ts",
+  "exports": { ".": { "types": "./types/index.d.ts", "import": "./src/index.js" } },
+  "bin": { "adleak": "./bin/adleak.js", "adleak-mcp": "./bin/adleak-mcp.js" },
+  "files": ["bin", "src", "types", "presets", "samples", "README.ko.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test",
+    "sync:docs": "node scripts/generate-presets.js && node scripts/sync-docs.js",
+    "check:docs": "node scripts/generate-presets.js --check && node scripts/sync-docs.js --check"
+  },
+  "keywords": ["csv", "advertising", "roas", "sku", "mcp", "euc-kr", "privacy"]
+}

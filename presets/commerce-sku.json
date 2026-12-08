@@ -1,0 +1,52 @@
+{
+  "$schema": "./schema.json",
+  "id": "commerce-sku",
+  "name": "Commerce identifiers (상품·주문)",
+  "kind": "sku",
+  "locale": "ko-KR",
+  "currency": null,
+  "dateFormats": [],
+  "columns": {
+    "sku": [
+      "SKU",
+      "Seller SKU",
+      "상품코드",
+      "상품 코드",
+      "품목코드",
+      "옵션코드",
+      "Product ID",
+      "Product code",
+      "Variant SKU",
+      "상품번호"
+    ],
+    "barcode": [
+      "바코드",
+      "Barcode",
+      "EAN",
+      "UPC",
+      "GTIN"
+    ],
+    "tracking": [
+      "운송장",
+      "운송장번호",
+      "운송장 번호",
+      "송장번호",
+      "Tracking number",
+      "Tracking ID"
+    ],
+    "phone": [
+      "전화번호",
+      "연락처",
+      "휴대폰번호",
+      "수취인전화번호",
+      "Phone",
+      "Phone number"
+    ],
+    "orderId": [
+      "주문번호",
+      "주문 번호",
+      "Order ID",
+      "Order number"
+    ]
+  }
+}

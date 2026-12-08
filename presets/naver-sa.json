@@ -1,0 +1,49 @@
+{
+  "$schema": "./schema.json",
+  "id": "naver-sa",
+  "name": "Naver Search Ads (구매완료)",
+  "kind": "ad",
+  "locale": "ko-KR",
+  "currency": "KRW",
+  "dateFormats": [
+    "YYYY-MM-DD",
+    "YYYY.MM.DD"
+  ],
+  "columns": {
+    "date": [
+      "일자",
+      "날짜",
+      "일별"
+    ],
+    "campaign": [
+      "캠페인명",
+      "캠페인 이름",
+      "캠페인"
+    ],
+    "campaignId": [
+      "캠페인 ID"
+    ],
+    "spend": [
+      "총비용(VAT포함,원)",
+      "총비용(VAT포함)",
+      "총비용(원)",
+      "광고비",
+      "총비용"
+    ],
+    "purchases": [
+      "구매완료수",
+      "구매완료 전환수",
+      "구매완료",
+      "구매 전환수"
+    ],
+    "revenue": [
+      "구매완료 전환매출액",
+      "구매완료 전환매출액(원)",
+      "구매전환매출액",
+      "구매완료 매출액"
+    ],
+    "currency": [
+      "통화"
+    ]
+  }
+}

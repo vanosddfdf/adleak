@@ -1,0 +1,47 @@
+{
+  "$schema": "./schema.json",
+  "id": "meta-en",
+  "name": "Meta Ads Manager (English)",
+  "kind": "ad",
+  "locale": "en-US",
+  "currency": "USD",
+  "dateFormats": [
+    "YYYY-MM-DD",
+    "MM/DD/YYYY"
+  ],
+  "columns": {
+    "date": [
+      "Day",
+      "Date",
+      "Reporting starts"
+    ],
+    "endDate": [
+      "Reporting ends"
+    ],
+    "campaign": [
+      "Campaign name",
+      "Campaign"
+    ],
+    "campaignId": [
+      "Campaign ID"
+    ],
+    "spend": [
+      "Amount spent (USD)",
+      "Amount spent",
+      "Spend (USD)"
+    ],
+    "purchases": [
+      "Purchases",
+      "Website purchases"
+    ],
+    "revenue": [
+      "Purchases conversion value",
+      "Purchase conversion value",
+      "Purchases conversion value (USD)",
+      "Website purchases conversion value"
+    ],
+    "currency": [
+      "Currency"
+    ]
+  }
+}
