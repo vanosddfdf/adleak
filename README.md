@@ -107,7 +107,7 @@ For ads, export daily rows with a campaign, spend, purchases and purchase value 
 
 For commerce, use the original CSV bytes. The lab models a last-write-wins import keyed on an identifier, so converting the fictional mug and glass to numeric keys drops one distinct product. The original CSV stays intact. Each of the six bundled cases isolates a different export behavior. All campaign names, spend, products and phone-like values in the repository are fictional.
 
-The project grew out of Banu’s hands-on commerce advertising work in Korea. If you know how another platform labels purchase value or encodes an order identifier, a JSON profile, a tiny synthetic export and one expected result make that knowledge reusable across all three interfaces. [Ten-minute preset guide](CONTRIBUTING.md) · [Preset schema](presets/schema.json)
+The project grew out of **CCIO**’s hands-on e-commerce & advertising cohorts in Korea (Cohorts 1–9, ~400 operators), replacing fragile shared Google Sheets & Apps Script workflows with a zero-upload open-source engine. If you know how another platform labels purchase value or encodes an order identifier, a JSON profile, a tiny synthetic export and one expected result make that knowledge reusable across all interfaces. [Operational origin](https://vanosddfdf.github.io/adleak/origin.html) · [Ten-minute preset guide](CONTRIBUTING.md) · [Preset schema](presets/schema.json)
 
 ## Develop locally
 

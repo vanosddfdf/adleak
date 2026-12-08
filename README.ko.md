@@ -4,7 +4,7 @@
 
 [라이브 대시보드](https://vanosddfdf.github.io/adleak/) · [English](README.md) · [새 플랫폼 프리셋 기여하기](CONTRIBUTING.md)
 
-adleak은 바누의 커머스 광고 운영 경험에서 출발한 MIT 오픈소스 툴킷입니다. 광고비 누수와 주간 CPA 급등을 찾고, 엑셀을 거친 CSV에서 SKU 앞자리 0 소실, 지수 표기, EUC-KR 한글 깨짐을 진단합니다. 브라우저, CLI, Claude MCP가 런타임 외부 의존성 없는 같은 엔진을 사용합니다.
+adleak은 **씨오(CCIO)**의 이커머스 브랜드 런칭·광고 실무 코호트(1~9기, 누적 약 400명 규모) 운영 경험에서 출발한 MIT 오픈소스 툴킷입니다. 기존 구글 통합시트·Apps Script 수동 취합 과정에서 반복되던 광고비 누수 착시, 엑셀 SKU 앞자리 0 소실, 지수 표기, EUC-KR 한글 깨짐을 서버 업로드 없이 로컬에서 진단합니다. 브라우저, CLI, GitHub Action, Claude MCP가 런타임 외부 의존성 없는 같은 엔진을 사용합니다. [CCIO 개발 배경](https://vanosddfdf.github.io/adleak/origin.html)
 
 ## 리포트 한 장 읽어보기
 
