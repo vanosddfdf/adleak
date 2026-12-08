@@ -126,3 +126,35 @@ export function formatSlack(report: Report, options?: ReportOptions): string;
 export function formatMarkdown(report: Report, options?: ReportOptions): string;
 export function formatTerminal(report: Report, options?: ReportOptions): string;
 export function formatJson(report: Report): string;
+
+export interface WizardInspection {
+  headers: string[];
+  rowCountDiscarded: number;
+  encoding: EncodingInfo;
+  suggestedKind: 'ad' | 'sku';
+  suggestedLocale: string;
+  suggestedCurrency: string;
+  suggestedDateFormat: DateFormat;
+  adMapping: Partial<Record<'date' | 'campaign' | 'spend' | 'purchases' | 'revenue', string>>;
+  skuMapping: Partial<Record<'sku' | 'barcode' | 'tracking' | 'phone' | 'orderId', string>>;
+}
+export interface WizardBundleOptions {
+  id: string;
+  name?: string;
+  kind: 'ad' | 'sku';
+  locale?: string;
+  currency?: string;
+  dateFormat?: DateFormat;
+  mapping: Record<string, string>;
+}
+export interface WizardBundle {
+  preset: Preset;
+  presetJson: string;
+  sampleFileName: string;
+  syntheticCsv: string;
+  verification: Report;
+  issueUrl: string;
+}
+export function sanitizePresetId(raw: string): string;
+export function inspectHeadersForWizard(input: CsvInput): WizardInspection;
+export function buildPresetBundle(options: WizardBundleOptions): WizardBundle;

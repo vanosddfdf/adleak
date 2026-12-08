@@ -140,6 +140,14 @@ select { max-width: 100%; border: 1px solid #bfc8cb; background: #fff; padding: 
 .footer a { gap: 3px; margin-left: auto; }
 .toast { position: fixed; right: 20px; bottom: 20px; background: var(--panel); color: white; font-size: .86rem; border-radius: 5px; max-width: min(360px, calc(100% - 40px)); }
 .toast:not(:empty) { padding: 10px 15px; }
+.wiz-form { padding: 18px 20px; display: grid; gap: 16px; }
+.wiz-grid, .wiz-mappings { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.wiz-form label { display: grid; gap: 5px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.wiz-form input[type=text] { border: 1px solid #bfc8cb; background: #fff; padding: 6px 9px; border-radius: 4px; font-size: .82rem; font-weight: 550; color: var(--ink); }
+.wiz-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.primary-link { background: var(--ink); color: #fff; text-decoration: none; border-color: var(--ink); }
+.primary-link:hover { opacity: .92; }
+#wiz-preview { margin: 0; padding: 17px; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 .8rem/1.62 var(--mono); max-height: 420px; overflow: auto; }
 @media (max-width: 900px) {
   .shell { width: calc(100% - 42px); }
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -1,4 +1,7 @@
-import { auditAdCsv, auditSkuCsv, formatKakao, formatSlack, formatMarkdown } from './core/index.js';
+import {
+  auditAdCsv, auditSkuCsv, formatKakao, formatSlack, formatMarkdown,
+  inspectHeadersForWizard, buildPresetBundle
+} from './core/index.js';
 
 const words = {
   ko: {
@@ -18,7 +21,11 @@ const words = {
     before: '입력 행', after: '보존된 고유 키', lostKeys: '개 고유 키 소실', exact: '모든 문자열 키 보존', previousPage: '이전', nextPage: '다음',
     clean: '숫자 변환 후 충돌한 키가 없습니다.', key: '변환된 키', original: '원본 키', noCols: '지원하는 식별자 열이 없습니다.',
     readAs: '디코딩', partial: '데이터가 있는 날짜', moneyNoSpend: '집행액 없음', kakao: '카카오톡', custom: '내 CSV 파일',
-    unsafeClean: '충돌 없음', danger: '손상 가능성', riskHelp: '원본 파일과 대조하세요.', confirmed: '기록된 구매 기준'
+    unsafeClean: '충돌 없음', danger: '손상 가능성', riskHelp: '원본 파일과 대조하세요.', confirmed: '기록된 구매 기준',
+    wizTab: '프리셋 제보 · 생성기', wizTitle: '새 플랫폼 프리셋 제보 · 생성기',
+    wizIntro: '내 광고·쇼핑몰 CSV를 넣으면 실제 숫자·주문 행은 100% 즉시 폐기하고, 열 이름만으로 기여용 프리셋과 가상 샘플을 자동 생성합니다.',
+    wizTry: '빠른 체험', wizId: '프리셋 ID (영문 소문자)', wizName: '플랫폼 표시 이름', wizKind: 'CSV 유형', wizCurrency: '통화 (Currency)',
+    wizOut: '생성된 프리셋 & 가상 샘플 (개인정보 0%)', wizSubmit: 'GitHub 이슈로 1클릭 제보'
   },
   en: {
     skip: 'Skip to content', language: 'Language', tools: 'Audit tools', adTab: 'Ad spend audit', skuTab: 'CSV corruption lab',
@@ -37,7 +44,11 @@ const words = {
     before: 'Input rows', after: 'Unique keys retained', lostKeys: ' unique keys lost', exact: 'All string keys retained', previousPage: 'Previous', nextPage: 'Next',
     clean: 'No identifiers collide after numeric coercion.', key: 'Coerced key', original: 'Original keys', noCols: 'No supported identifier columns.',
     readAs: 'Decoded as', partial: 'Dates with data', moneyNoSpend: 'No spend', kakao: 'KakaoTalk', custom: 'My CSV file',
-    unsafeClean: 'No collisions', danger: 'Possible corruption', riskHelp: 'Compare against your original export.', confirmed: 'Based on reported purchases'
+    unsafeClean: 'No collisions', danger: 'Possible corruption', riskHelp: 'Compare against your original export.', confirmed: 'Based on reported purchases',
+    wizTab: 'Preset wizard', wizTitle: 'Zero-PII platform preset wizard',
+    wizIntro: 'Drop any ad or marketplace CSV. Real rows are immediately discarded locally; only headers are kept to generate a preset JSON and synthetic sample.',
+    wizTry: 'Quick demo', wizId: 'Preset ID (kebab-case)', wizName: 'Platform display name', wizKind: 'CSV kind', wizCurrency: 'Currency',
+    wizOut: 'Generated preset & synthetic sample (0% real data)', wizSubmit: 'Open pre-filled GitHub issue'
   }
 };
 const adSamples = Object.fromEntries(['meta-kr', 'meta-en', 'naver-sa'].map(key => [key, key + '-14d.csv']));
@@ -121,10 +132,11 @@ function translate() {
   renderSource('sku');
   if (state.ad.report) renderAd();
   if (state.sku.report) renderSku();
+  if (wizState.info) renderWizard();
 }
 function switchTool(type) {
   state.tab = type;
-  for (const name of ['ad', 'sku']) {
+  for (const name of ['ad', 'sku', 'wiz']) {
     const showing = name === type;
     $('pane-' + name).hidden = !showing;
     const tab = $('tab-' + name);
@@ -132,6 +144,10 @@ function switchTool(type) {
     tab.setAttribute('aria-selected', String(showing));
   }
   document.title = 'adleak — ' + t(type + 'Title');
+  if (type === 'wiz') {
+    if (!wizState.info) loadWizardDemo('coupang');
+    return;
+  }
   if (!state[type].report && !state[type].busy) load(type, state[type].sample);
 }
 async function load(type, sample, file) {
@@ -430,8 +446,186 @@ function wireDrop(type) {
   });
 }
 
+const wizDemos = {
+  coupang: {
+    fileName: 'coupang-ads-export.csv',
+    id: 'coupang-ads-kr',
+    name: '쿠팡 광고 리포트 (KR)',
+    csv: '날짜,캠페인명,광고비,총 주문수,총 전환매출액\n2026-11-15,로켓그로스 주방,52000,6,184000\n2026-11-15,신규 키워드 테스트,19000,0,0'
+  },
+  smartstore: {
+    fileName: 'smartstore-orders.csv',
+    id: 'smartstore-kr',
+    name: '네이버 스마트스토어 주문 (KR)',
+    csv: '상품주문번호,판매자 상품코드,송장번호,수취인연락처,상품명\n202611150001,000123,058123456789,01098765432,도자기 머그\n202611150002,123,58123456789,01011112222,유리컵'
+  }
+};
+
+const wizState = {
+  info: null,
+  fileName: '',
+  id: 'coupang-ads-kr',
+  name: '쿠팡 광고 리포트 (KR)',
+  kind: 'ad',
+  currency: 'KRW',
+  mapping: {},
+  previewTab: 'json',
+  bundle: null
+};
+
+const wizFieldLabels = {
+  ad: [
+    ['date', '날짜 열 (Date)', 'Date column'],
+    ['campaign', '캠페인 열 (Campaign)', 'Campaign column'],
+    ['spend', '광고비 열 (Spend)', 'Spend column'],
+    ['purchases', '구매수 열 (Purchases)', 'Purchases column'],
+    ['revenue', '구매 매출 열 (Revenue)', 'Purchase revenue column']
+  ],
+  sku: [
+    ['sku', '상품코드 / SKU', 'SKU / Product code'],
+    ['orderId', '주문번호 (선택)', 'Order ID (optional)'],
+    ['tracking', '운송장번호 (선택)', 'Tracking No. (optional)'],
+    ['phone', '전화번호 (선택)', 'Phone (optional)'],
+    ['barcode', '바코드 (선택)', 'Barcode (optional)']
+  ]
+};
+
+function ingestWizardInput(input, fileName, presetId, presetName) {
+  const errBox = $('wiz-error');
+  errBox.hidden = true;
+  try {
+    const info = inspectHeadersForWizard(input);
+    wizState.info = info;
+    wizState.fileName = fileName;
+    wizState.kind = info.suggestedKind;
+    wizState.currency = info.suggestedCurrency;
+    wizState.id = presetId || fileName.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'custom-platform';
+    wizState.name = presetName || wizState.id;
+    wizState.mapping = { ...(wizState.kind === 'ad' ? info.adMapping : info.skuMapping) };
+    $('wiz-id').value = wizState.id;
+    $('wiz-name').value = wizState.name;
+    $('wiz-kind').value = wizState.kind;
+    $('wiz-currency').value = wizState.currency;
+    $('wiz-results').hidden = false;
+    $('wiz-source').replaceChildren(icon('file'), document.createTextNode(fileName + ' · ' + info.headers.length + (ko() ? '개 헤더 추출' : ' headers extracted')));
+    renderWizard();
+  } catch (err) {
+    errBox.hidden = false;
+    errBox.textContent = t('problem') + ' · ' + err.message;
+  }
+}
+
+function loadWizardDemo(key) {
+  const demo = wizDemos[key];
+  ingestWizardInput(demo.csv, demo.fileName, demo.id, demo.name);
+}
+
+function renderWizard() {
+  const info = wizState.info;
+  if (!info) return;
+  $('wiz-currency-wrap').hidden = wizState.kind !== 'ad';
+
+  const banner = $('wiz-privacy-banner');
+  const titleText = ko()
+    ? `실제 데이터 ${num(info.rowCountDiscarded)}행 즉시 폐기 완료 (개인정보·매출 숫자 0% 포함)`
+    : `Discarded ${num(info.rowCountDiscarded)} real row(s) locally (0% real spend or customer data retained)`;
+  const subText = ko()
+    ? `추출된 열 이름 ${info.headers.length}개만 사용해 프리셋 JSON과 100% 가상 샘플 CSV를 생성합니다.`
+    : `Only the ${info.headers.length} column header names are used to build the preset JSON and synthetic fixture.`;
+  banner.replaceChildren(el('strong', titleText, 'sim-stat'), el('p', subText));
+
+  const mapBox = $('wiz-mappings');
+  const fields = wizFieldLabels[wizState.kind];
+  const selects = fields.map(([field, krLabel, enLabel]) => {
+    const wrap = el('label');
+    wrap.append(el('span', ko() ? krLabel : enLabel));
+    const sel = el('select');
+    sel.name = 'map-' + field;
+    sel.append(option('', ko() ? '— 선택 안 함 —' : '— None —'));
+    for (const h of info.headers) sel.append(option(h, h));
+    sel.value = wizState.mapping[field] || '';
+    sel.addEventListener('change', () => {
+      wizState.mapping[field] = sel.value;
+      updateWizardOutput();
+    });
+    wrap.append(sel);
+    return wrap;
+  });
+  mapBox.replaceChildren(...selects);
+  updateWizardOutput();
+}
+
+function updateWizardOutput() {
+  const errBox = $('wiz-error');
+  try {
+    const bundle = buildPresetBundle({
+      id: $('wiz-id').value || 'custom-platform',
+      name: $('wiz-name').value || 'Custom Platform',
+      kind: wizState.kind,
+      locale: wizState.info.suggestedLocale,
+      currency: $('wiz-currency').value,
+      dateFormat: wizState.info.suggestedDateFormat,
+      mapping: wizState.mapping
+    });
+    wizState.bundle = bundle;
+    errBox.hidden = true;
+    $('wiz-preview').textContent = wizState.previewTab === 'json' ? bundle.presetJson : bundle.syntheticCsv;
+    $('wiz-issue-link').href = bundle.issueUrl;
+    for (const btn of all('[data-wiz-tab]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.wizTab === wizState.previewTab));
+    }
+  } catch (err) {
+    wizState.bundle = null;
+    $('wiz-preview').textContent = (ko() ? '열 매핑을 완성해 주세요: ' : 'Complete column mapping: ') + err.message;
+  }
+}
+
 $('tab-ad').addEventListener('click', () => switchTool('ad'));
 $('tab-sku').addEventListener('click', () => switchTool('sku'));
+$('tab-wiz').addEventListener('click', () => switchTool('wiz'));
+$('wiz-demo-coupang').addEventListener('click', () => loadWizardDemo('coupang'));
+$('wiz-demo-smartstore').addEventListener('click', () => loadWizardDemo('smartstore'));
+$('wiz-id').addEventListener('input', updateWizardOutput);
+$('wiz-name').addEventListener('input', updateWizardOutput);
+$('wiz-currency').addEventListener('change', updateWizardOutput);
+$('wiz-kind').addEventListener('change', e => {
+  wizState.kind = e.target.value;
+  wizState.mapping = { ...(wizState.kind === 'ad' ? wizState.info.adMapping : wizState.info.skuMapping) };
+  renderWizard();
+});
+for (const btn of all('[data-wiz-tab]')) {
+  btn.addEventListener('click', () => {
+    wizState.previewTab = btn.dataset.wizTab;
+    updateWizardOutput();
+  });
+}
+$('wiz-copy').addEventListener('click', async () => {
+  const text = $('wiz-preview').textContent;
+  if (!text) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(t('copied'));
+      return;
+    }
+  } catch { /* fallback */ }
+  showToast(t('copyHelp'));
+});
+{
+  const zone = $('wiz-drop');
+  const input = $('wiz-file');
+  const handleFile = async file => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    ingestWizardInput(bytes, file.name);
+  };
+  input.addEventListener('change', () => {
+    if (input.files?.[0]) handleFile(input.files[0]);
+    input.value = '';
+  });
+  for (const evt of ['dragenter', 'dragover']) zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.add('dragging'); });
+  for (const evt of ['dragleave', 'drop']) zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.remove('dragging'); });
+  zone.addEventListener('drop', e => { if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]); });
+}
 for (const lang of ['ko', 'en']) {
   $('lang-' + lang).addEventListener('click', () => {
     if (state.lang === lang) return;

@@ -14,3 +14,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      - run: npm run check:docs
+      - name: Verify composite GitHub Action
+        uses: ./
+        with:
+          files: samples/meta-kr-14d.csv samples/sku-edge-cases/03-utf8-bom-korean.csv
+          fail-on-leak: 'false'
+          fail-on-collision: 'true'

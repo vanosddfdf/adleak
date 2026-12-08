@@ -42,6 +42,7 @@
     <nav class="shell tabs" role="tablist" data-label="tools">
       <button class="tool-tab" id="tab-ad" role="tab" aria-controls="pane-ad" aria-selected="true"><svg class="icon"><use href="#i-bars"/></svg><span data-t="adTab">광고비 분석</span></button>
       <button class="tool-tab" id="tab-sku" role="tab" aria-controls="pane-sku" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-lab"/></svg><span data-t="skuTab">CSV 손상 실험실</span></button>
+      <button class="tool-tab" id="tab-wiz" role="tab" aria-controls="pane-wiz" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-file"/></svg><span data-t="wizTab">프리셋 제보 · 생성기</span></button>
     </nav>
   </div>
   <main class="shell" id="main" tabindex="-1">
@@ -80,6 +81,42 @@
           <div id="simulation" aria-live="polite"></div>
         </section>
         <section class="section"><div class="section-title"><h2 data-t="inspection">식별자 진단</h2><span id="encoding-label"></span></div><div class="table-wrap" id="sku-inspection" tabindex="0" data-label="inspection"></div><div class="alerts" id="sku-alerts" hidden></div></section>
+      </div>
+    </section>
+    <section id="pane-wiz" role="tabpanel" aria-labelledby="tab-wiz" hidden>
+      <div class="page-title"><div><h1 data-t="wizTitle">새 플랫폼 프리셋 제보 · 생성기</h1><p data-t="wizIntro">내 광고·쇼핑몰 CSV를 넣으면 실제 숫자·주문 행은 100% 즉시 폐기하고, 열 이름만으로 기여용 프리셋과 가상 샘플을 자동 생성합니다.</p></div></div>
+      <div class="data-bar" id="wiz-drop">
+        <div class="samples"><span class="field-label" data-t="wizTry">빠른 체험</span><div class="sample-buttons"><button id="wiz-demo-coupang" type="button">쿠팡 광고 예시</button><button id="wiz-demo-smartstore" type="button">스마트스토어 예시</button></div></div>
+        <div class="upload"><span data-t="dropHint">CSV 파일을 여기에 놓거나</span><label class="file-button"><svg class="icon"><use href="#i-upload"/></svg><span data-t="choose">파일 열기</span><input type="file" id="wiz-file" accept=".csv,text/csv"></label></div>
+      </div>
+      <div id="wiz-error" class="error" role="alert" hidden></div>
+      <div id="wiz-source" class="dataset" role="status"></div>
+      <div id="wiz-results" hidden>
+        <section class="lab-panel wiz-panel">
+          <div class="sim-summary safe" id="wiz-privacy-banner"></div>
+          <div class="wiz-form">
+            <div class="wiz-grid">
+              <label><span data-t="wizId">프리셋 ID (영문 소문자)</span><input type="text" id="wiz-id" placeholder="coupang-ads-kr"></label>
+              <label><span data-t="wizName">플랫폼 표시 이름</span><input type="text" id="wiz-name" placeholder="쿠팡 광고 리포트"></label>
+              <label><span data-t="wizKind">CSV 유형</span><select id="wiz-kind"><option value="ad">Ad Spend (광고 성과)</option><option value="sku">Commerce SKU (상품·주문 식별자)</option></select></label>
+              <label id="wiz-currency-wrap"><span data-t="wizCurrency">통화 (Currency)</span><select id="wiz-currency"><option value="KRW">KRW</option><option value="USD">USD</option><option value="JPY">JPY</option></select></label>
+            </div>
+            <div class="wiz-mappings" id="wiz-mappings"></div>
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-title"><h2 data-t="wizOut">생성된 프리셋 & 가상 샘플 (개인정보 0%)</h2></div>
+          <div class="report-box">
+            <div class="report-toolbar">
+              <div class="format-tabs"><button data-wiz-tab="json" aria-pressed="true">presets/*.json</button><button data-wiz-tab="csv" aria-pressed="false">samples/*.csv (가상)</button></div>
+              <div class="wiz-actions">
+                <button class="action-button" id="wiz-copy" type="button"><svg class="icon"><use href="#i-copy"/></svg><span data-t="copy">복사</span></button>
+                <a class="action-button primary-link" id="wiz-issue-link" href="https://github.com/vanosddfdf/adleak/issues/new" target="_blank" rel="noopener noreferrer"><span data-t="wizSubmit">GitHub 이슈로 1클릭 제보</span> <svg class="icon"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+            <pre id="wiz-preview" tabindex="0"></pre>
+          </div>
+        </section>
       </div>
     </section>
   </main>

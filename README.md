@@ -38,10 +38,23 @@ node bin/adleak.js presets
 node bin/adleak.js audit samples/meta-kr-14d.csv --format kakao
 node bin/adleak.js audit samples/meta-en-14d.csv --preset meta-en --format markdown
 node bin/adleak.js audit samples/sku-edge-cases/01-leading-zero-collision.csv --format json
+node bin/adleak.js init-preset samples/naver-sa-14d.csv --id naver-custom --name "Naver Custom"
 npm test
 ```
 
-Preset detection defaults to `auto`. Output formats are `terminal`, `kakao`, `slack`, `markdown` and `json`. To use the short commands from your shell, run `npm link` in the repository, then `adleak demo` or `adleak-mcp`.
+Preset detection defaults to `auto`. Output formats are `terminal`, `kakao`, `slack`, `markdown` and `json`. `init-preset` discards 100% of real rows locally and emits a validated preset JSON plus synthetic sample CSV so operators can report new platform formats with zero PII. To use the short commands from your shell, run `npm link` in the repository, then `adleak demo` or `adleak-mcp`.
+
+### GitHub Action
+
+Catch silent SKU leading-zero collisions, scientific-notation corruption, or zero-purchase ad spend directly in CI:
+
+```yaml
+- uses: vanosddfdf/adleak@v0.1.0
+  with:
+    files: data/catalog.csv reports/weekly-ads.csv
+    fail-on-collision: 'true'
+    fail-on-leak: 'false'
+```
 
 ### Claude MCP
 

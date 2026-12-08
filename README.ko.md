@@ -38,10 +38,23 @@ node bin/adleak.js presets
 node bin/adleak.js audit samples/meta-kr-14d.csv --format kakao
 node bin/adleak.js audit samples/meta-en-14d.csv --preset meta-en --format markdown
 node bin/adleak.js audit samples/sku-edge-cases/01-leading-zero-collision.csv --format json
+node bin/adleak.js init-preset samples/naver-sa-14d.csv --id naver-custom --name "네이버 커스텀"
 npm test
 ```
 
-기본 프리셋은 `auto`입니다. 출력은 `terminal`, `kakao`, `slack`, `markdown`, `json`을 지원합니다. 로컬에서 `npm link`를 한 번 실행하면 다른 디렉터리에서도 `adleak demo`, `adleak-mcp` 명령을 쓸 수 있습니다.
+기본 프리셋은 `auto`입니다. 출력은 `terminal`, `kakao`, `slack`, `markdown`, `json`을 지원합니다. `init-preset`(또는 웹 대시보드의 **프리셋 제보 · 생성기** 탭)은 실제 데이터 행을 로컬에서 100% 폐기하고 열 이름만으로 프리셋 JSON과 가상 샘플 CSV를 만들어 줍니다. 로컬에서 `npm link`를 한 번 실행하면 다른 디렉터리에서도 `adleak demo`, `adleak-mcp` 명령을 쓸 수 있습니다.
+
+### GitHub Action
+
+CI 파이프라인에서 상품코드 앞자리 0 소실, 지수표기 손상, 구매 0건 광고비 누수를 자동 검사할 수 있습니다.
+
+```yaml
+- uses: vanosddfdf/adleak@v0.1.0
+  with:
+    files: data/catalog.csv reports/weekly-ads.csv
+    fail-on-collision: 'true'
+    fail-on-leak: 'false'
+```
 
 ### Claude MCP
 

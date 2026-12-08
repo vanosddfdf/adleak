@@ -1,0 +1,14 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      adleakRoot:
+        type: string
+        description: Optional root directory for resolving relative CSV paths.
+  commandFunction: |-
+    (config) => ({
+      command: 'node',
+      args: ['bin/adleak-mcp.js'],
+      env: config.adleakRoot ? { ADLEAK_ROOT: config.adleakRoot } : {}
+    })

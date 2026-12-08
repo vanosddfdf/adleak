@@ -1,0 +1,44 @@
+name: 'adleak CSV Audit'
+description: 'Audit ad spend CSV exports for zero-purchase leakage and commerce CSVs for silent SKU leading-zero loss or EUC-KR encoding damage.'
+author: 'Yoojoon Jung (vanosddfdf)'
+branding:
+  icon: 'shield'
+  color: 'red'
+inputs:
+  files:
+    description: 'Newline- or space-separated CSV file paths to audit.'
+    required: true
+  preset:
+    description: 'Preset ID (auto, meta-kr, meta-en, naver-sa, commerce-sku).'
+    required: false
+    default: 'auto'
+  fail-on-leak:
+    description: 'Exit with non-zero status when zero-purchase ad spend is detected.'
+    required: false
+    default: 'false'
+  fail-on-collision:
+    description: 'Exit with non-zero status when SKU numeric coercion loses distinct keys or scientific notation is found.'
+    required: false
+    default: 'true'
+outputs:
+  checked:
+    description: 'Number of CSV files audited.'
+    value: ${{ steps.audit.outputs.checked }}
+  leak-spend:
+    description: 'Total zero-purchase ad spend across audited ad reports.'
+    value: ${{ steps.audit.outputs.leak_spend }}
+  collisions:
+    description: 'Total distinct commerce identifier keys lost to numeric coercion.'
+    value: ${{ steps.audit.outputs.collisions }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Run adleak CSV audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_PRESET: ${{ inputs.preset }}
+        INPUT_FAIL_ON_LEAK: ${{ inputs.fail-on-leak }}
+        INPUT_FAIL_ON_COLLISION: ${{ inputs.fail-on-collision }}
+      run: node "${{ github.action_path }}/bin/adleak-action.js"
