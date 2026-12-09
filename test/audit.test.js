@@ -69,13 +69,22 @@ test('naver-sa-14d decodes EUC-KR bytes and computes exact KRW metrics', () => {
 
 test('all built-in presets pass schema validation and auto-detect unambiguously', () => {
   const presets = listPresets();
-  assert.equal(presets.length, 4);
+  assert.equal(presets.length, 5);
   for (const preset of presets) {
     assert.equal(validatePreset(preset), true, preset.id);
   }
   assert.equal(detectPreset(['일', '캠페인 이름', '지출 금액 (KRW)', '구매', '구매 전환값']).id, 'meta-kr');
   assert.equal(detectPreset(['Day', 'Campaign name', 'Amount spent (USD)', 'Purchases', 'Purchases conversion value']).id, 'meta-en');
   assert.equal(detectPreset(['SKU', '상품명']).id, 'commerce-sku');
+  assert.equal(detectPreset(['Order Name', 'Variant SKU', 'Variant Barcode', 'Phone']).id, 'shopify-en');
+});
+
+test('shopify-en sample auto-detects and flags leading-zero and scientific-notation corruption', () => {
+  const report = auditCsv(sample('shopify-en.csv'));
+  assert.equal(report.kind, 'sku');
+  assert.equal(report.preset, 'shopify-en');
+  assert.ok(report.findings['leading-zero-collision'].length >= 1);
+  assert.ok(report.findings['scientific-notation-id'].length >= 1);
 });
 
 test('auditCsv rejects mismatched currency, multi-day spans, and wrong kind assertions', () => {

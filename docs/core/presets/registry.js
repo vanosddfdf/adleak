@@ -199,5 +199,36 @@ export default [
         "통화"
       ]
     }
+  },
+  {
+    "$schema": "./schema.json",
+    "id": "shopify-en",
+    "name": "Shopify Products & Orders (EN)",
+    "kind": "sku",
+    "locale": "en-US",
+    "currency": null,
+    "dateFormats": [],
+    "columns": {
+      "sku": [
+        "Variant SKU",
+        "Lineitem sku"
+      ],
+      "barcode": [
+        "Variant Barcode"
+      ],
+      "tracking": [
+        "Tracking Number"
+      ],
+      "phone": [
+        "Phone",
+        "Shipping Phone",
+        "Billing Phone"
+      ],
+      "orderId": [
+        "Order Name",
+        "Name",
+        "Order ID"
+      ]
+    }
   }
 ];
